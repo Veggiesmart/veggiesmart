@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veggies Mart — Fresh Morning Sabzi & Daily Essentials</title>
+  <!-- Load Tailwind CSS for mobile-first responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load official Razorpay Checkout SDK safely for online INR payments -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <!-- Load Inter font family for crisp legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configure Tailwind theme extensions for Veggies Mart Zepto-inspired quick-commerce palette
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              200: '#e9d5ff',
+              500: '#9333ea',
+              600: '#7e22ce',
+              700: '#6b21a8',
+              800: '#581c87',
+              900: '#3b0764',
+            },
+            zepto: {
+              purple: '#5c068c',
+              violet: '#7e22ce',
+              lime: '#a3e635',
+              limeDark: '#65a30d',
+              navy: '#120b29',
+              surface: '#f6f4fa',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Hide scrollbars cleanly on horizontal category pill tracks while keeping touch scroll active */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth slide transition for cart drawer */
+    .drawer-transition {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+  </style>
+</head>
+<body class="bg-[#f6f4fa] text-[#120b29] font-sans antialiased selection:bg-[#7e22ce] selection:text-white min-h-screen flex flex-col pb-24 md:pb-0">
+
+  <!-- Top Quick-Commerce Promo & ETA Strip -->
+  <div class="bg-gradient-to-r from-[#3b0764] via-[#5c068c] to-[#4c1d95] text-white text-xs sm:text-sm py-2 px-4 text-center font-semibold">
+    <span class="inline-flex items-center justify-center gap-1.5 flex-wrap">
+      <span class="inline-flex items-center gap-1 bg-[#a3e635] text-[#120b29] font-extrabold text-[11px] px-2 py-0.5 rounded-full">
+        ⚡ 14 MINS EXPRESS
+      </span>
+      <span>Farm Sabzi Dispatch • Free Delivery above ₹299 • Instant WhatsApp Checkout</span>
+    </span>
+  </div>
+
+  <!-- Sticky Header with Brand, Express ETA Pill, Search, Category Icon Strip, and Cart Button -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-purple-100 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand Name + Express ETA Pill + Search (Desktop) + Cart Button -->
+      <div class="flex items-center justify-between gap-2.5 sm:gap-3 py-2.5 sm:py-3">
+        <!-- Brand Logo, Express ETA Pill & Name -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a href="#top" class="flex items-center gap-2 focus:outline-none">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#5c068c] to-[#9333ea] flex items-center justify-center text-white shadow-md shadow-purple-900/20">
+              <!-- Fresh Basket SVG Icon -->
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-base sm:text-xl font-extrabold tracking-tight text-[#120b29]">Veggies Mart</span>
+                <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-wider bg-[#a3e635] text-[#120b29] px-2 py-0.5 rounded-full">Quick</span>
+              </div>
+              <p class="text-[11px] text-purple-900/70 font-medium leading-none mt-0.5">Farm-to-Home in Minutes</p>
+            </div>
+          </a>
+
+          <!-- Fast Delivery ETA Pill -->
+          <div class="hidden sm:inline-flex items-center gap-1.5 bg-purple-50 border border-purple-200/80 text-[#5c068c] px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#65a30d] animate-ping"></span>
+            <span>14 mins</span>
+            <span class="text-slate-500 font-medium hidden lg:inline">• Local Hub</span>
+          </div>
+        </div>
+
+        <!-- Search Input (Desktop / Tablet inline) -->
+        <div class="hidden md:flex flex-1 max-w-md relative">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-purple-700/70 pointer-events-none">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </span>
+          <input
+            id="search-input-desktop"
+            type="search"
+            placeholder="Search 'Tamatar', 'Pyaz', 'Palak', 'Combo'..."
+            aria-label="Search vegetables"
+            class="w-full pl-10 pr-9 py-2 text-sm bg-[#f6f4fa] border border-purple-200/70 rounded-xl focus:bg-white focus:border-[#7e22ce] focus:ring-2 focus:ring-purple-600/20 outline-none transition"
+          />
+          <button
+            id="clear-search-desktop"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-2.5 items-center text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Live Cart Button -->
+        <button
+          id="open-cart-btn"
+          type="button"
+          class="relative inline-flex items-center gap-2 bg-[#5c068c] hover:bg-[#4a0470] active:scale-[0.98] text-white font-bold text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-md shadow-purple-900/25 transition cursor-pointer shrink-0"
+          aria-label="Open shopping cart"
+        >
+          <svg class="w-5 h-5 text-[#a3e635]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden sm:inline">My Cart</span>
+          <span
+            id="cart-subtotal-badge"
+            class="hidden lg:inline text-xs bg-white/15 text-[#d9f99d] px-2 py-0.5 rounded-lg font-bold"
+          >₹0</span>
+          <span
+            id="cart-count-badge"
+            class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-xs font-extrabold rounded-full bg-[#a3e635] text-[#120b29]"
+          >0</span>
+        </button>
+      </div>
+
+      <!-- Search Input + Compact ETA Pill (Mobile row) -->
+      <div class="md:hidden pb-2.5 flex items-center gap-2">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-3 flex items-center text-purple-700/70 pointer-events-none">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </span>
+          <input
+            id="search-input-mobile"
+            type="search"
+            placeholder="Search Tamatar, Pyaz, Bhindi..."
+            aria-label="Search vegetables"
+            class="w-full pl-9 pr-8 py-2 text-sm bg-[#f6f4fa] border border-purple-200/80 rounded-xl focus:bg-white focus:border-[#7e22ce] focus:ring-2 focus:ring-purple-600/20 outline-none transition"
+          />
+          <button
+            id="clear-search-mobile"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-2 items-center text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <span class="inline-flex items-center gap-1 bg-purple-100 text-[#5c068c] font-extrabold text-xs px-2.5 py-2 rounded-xl shrink-0">
+          ⚡ 14m
+        </span>
+      </div>
+
+      <!-- Compact Category Icon Strip -->
+      <nav id="category-tabs" aria-label="Vegetable categories" class="flex items-center gap-2 pb-2.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-category="All" class="category-tab active-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-[#5c068c] text-white shadow-xs">
+          <span>🛒</span>
+          <span>All Fresh</span>
+        </button>
+        <button type="button" data-category="Daily Essentials" class="category-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-purple-50 text-[#3b0764] hover:bg-purple-100">
+          <span>🍅</span>
+          <span>Daily Sabzi</span>
+        </button>
+        <button type="button" data-category="Leafy & Herbs" class="category-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-purple-50 text-[#3b0764] hover:bg-purple-100">
+          <span>🥬</span>
+          <span>Leafy &amp; Herbs</span>
+        </button>
+        <button type="button" data-category="Roots & Gourds" class="category-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-purple-50 text-[#3b0764] hover:bg-purple-100">
+          <span>🥔</span>
+          <span>Roots &amp; Gourds</span>
+        </button>
+        <button type="button" data-category="Combos" class="category-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-purple-50 text-[#3b0764] hover:bg-purple-100">
+          <span>🧺</span>
+          <span>Super Combos</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+    <!-- Quick-Commerce Hero Banner Section -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#2e054e] via-[#5c068c] to-[#7e22ce] text-white">
+      <!-- Subtle decorative glow orbs -->
+      <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#a3e635]/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-fuchsia-400/20 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-center">
+          <!-- Hero Copy -->
+          <div class="lg:col-span-7 space-y-3.5 sm:space-y-4 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-[#a3e635] animate-pulse"></span>
+              Express Sabzi Delivery • Harvested Fresh Daily
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              Farm-Fresh Sabzi in <span class="text-[#a3e635]">Minutes</span> at Honest <span class="underline decoration-[#a3e635]/70">₹ Prices</span>
+            </h1>
+
+            <p class="text-xs sm:text-base lg:text-lg text-purple-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Tap <strong>+ ADD</strong> on crisp Tamatar, Pyaz, Palak, Bhindi, and Weekly Sabzi Combos at Veggies Mart—pack your basket in seconds and order directly via WhatsApp.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+              <a
+                href="#catalog-section"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#a3e635] hover:bg-[#bef264] text-[#120b29] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-lg shadow-lime-950/30 transition active:scale-[0.98]"
+              >
+                <span>Shop Express Sabzi</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                id="quick-combo-btn"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-sm sm:text-base px-5 py-3.5 rounded-xl transition cursor-pointer"
+              >
+                <span>⚡ + ADD Weekly Combo • ₹199</span>
+              </button>
+            </div>
+
+            <!-- Quick Highlights Strip -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3.5 pt-2 max-w-lg mx-auto lg:mx-0 text-left">
+              <div class="bg-black/20 border border-white/15 rounded-xl p-2.5 sm:p-3">
+                <p class="text-xs sm:text-sm font-extrabold text-[#a3e635]">⚡ 14 Min Slot</p>
+                <p class="text-[11px] text-purple-100">Rapid local dispatch</p>
+              </div>
+              <div class="bg-black/20 border border-white/15 rounded-xl p-2.5 sm:p-3">
+                <p class="text-xs sm:text-sm font-extrabold text-white">🥬 Farm Graded</p>
+                <p class="text-[11px] text-purple-100">Hand-sorted daily</p>
+              </div>
+              <div class="bg-black/20 border border-white/15 rounded-xl p-2.5 sm:p-3">
+                <p class="text-xs sm:text-sm font-extrabold text-white">💸 Best ₹ Rates</p>
+                <p class="text-[11px] text-purple-100">250g, 500g &amp; 1kg</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Express Deal Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-white text-[#120b29] rounded-2xl p-4 sm:p-5 shadow-2xl shadow-purple-950/50 border border-purple-100">
+              <div class="flex items-center justify-between pb-3 border-b border-purple-100">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#5c068c] bg-purple-100 px-2.5 py-1 rounded-full">⚡ Flash Basket</span>
+                  <h2 class="text-base sm:text-lg font-extrabold text-[#120b29] mt-1.5">Today's Quick Sabzi Picks</h2>
+                </div>
+                <span class="text-xs font-extrabold text-[#120b29] bg-[#a3e635] px-2.5 py-1 rounded-lg">Save up to ₹45</span>
+              </div>
+
+              <div class="divide-y divide-slate-100 my-2">
+                <div class="py-2.5 flex items-center justify-between text-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-xl" aria-hidden="true">🍅</span>
+                    <div>
+                      <p class="font-bold text-[#120b29]">Tamatar (Desi Tomato)</p>
+                      <p class="text-xs text-slate-500">500g fresh pack</p>
+                    </div>
+                  </div>
+                  <span class="font-extrabold text-[#5c068c]">₹22</span>
+                </div>
+
+                <div class="py-2.5 flex items-center justify-between text-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-xl" aria-hidden="true">🧅</span>
+                    <div>
+                      <p class="font-bold text-[#120b29]">Pyaz (Nashik Onion)</p>
+                      <p class="text-xs text-slate-500">1kg family pack</p>
+                    </div>
+                  </div>
+                  <span class="font-extrabold text-[#5c068c]">₹38</span>
+                </div>
+
+                <div class="py-2.5 flex items-center justify-between text-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-xl" aria-hidden="true">🧺</span>
+                    <div>
+                      <p class="font-bold text-[#120b29]">Weekly Sabzi Combo</p>
+                      <p class="text-xs text-slate-500">6 essentials bundle</p>
+                    </div>
+                  </div>
+                  <span class="font-extrabold text-[#5c068c]">₹199</span>
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between text-xs text-slate-500">
+                <span>One-tap WhatsApp order ready</span>
+                <a href="#catalog-section" class="font-extrabold text-[#5c068c] hover:underline">Browse all 10 items →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deal & Free Delivery Promo Strip -->
+    <div class="bg-[#ecfccb] border-y border-[#bef264] text-[#120b29]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+        <div class="flex items-center gap-2">
+          <span class="bg-[#65a30d] text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md">DEAL</span>
+          <span>Free Express Delivery on baskets ₹299+ • Weekly Combo saves ₹45!</span>
+        </div>
+        <span class="text-[#3f6212] font-extrabold">⚡ Ready to dispatch</span>
+      </div>
+    </div>
+
+    <!-- Product Catalog Section -->
+    <section id="catalog-section" class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-7 sm:py-11">
+      <!-- Section Heading & Active Filter Summary -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-5">
+        <div>
+          <h2 id="catalog-heading" class="text-xl sm:text-2xl font-extrabold text-[#120b29] tracking-tight">
+            Fresh Vegetables &amp; Essentials
+          </h2>
+          <p id="catalog-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Pick a weight pack and tap <span class="font-bold text-[#5c068c]">+ ADD</span> for instant basket updates
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span id="results-count" class="text-xs font-extrabold bg-purple-100 text-[#5c068c] border border-purple-200 px-3 py-1.5 rounded-xl">
+            Showing 10 items
+          </span>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+
+      <!-- Empty Search / Filter State -->
+      <div id="empty-state" class="hidden bg-white border border-purple-100 rounded-2xl p-8 sm:p-12 text-center my-6 shadow-xs">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-50 text-[#5c068c] flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-[#120b29]">No vegetables found</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          Try searching with another name like Tamatar, Pyaz, Palak, or switch back to All Fresh.
+        </p>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="mt-4 inline-flex items-center gap-2 bg-[#5c068c] hover:bg-[#4a0470] text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Mobile Floating Cart Bar for Effortless One-Thumb Shopping -->
+  <div
+    id="mobile-sticky-cart-bar"
+    class="md:hidden fixed bottom-3 left-3 right-3 z-30 hidden"
+  >
+    <button
+      id="mobile-sticky-cart-btn"
+      type="button"
+      class="w-full flex items-center justify-between gap-3 bg-[#5c068c] hover:bg-[#4a0470] active:scale-[0.99] text-white px-4 py-3 rounded-2xl shadow-2xl shadow-purple-950/40 border border-purple-400/30 transition cursor-pointer"
+    >
+      <div class="flex items-center gap-2.5 text-left">
+        <span class="w-9 h-9 rounded-xl bg-[#a3e635] text-[#120b29] font-extrabold text-sm flex items-center justify-center shrink-0">
+          <span id="mobile-bar-count">0</span>
+        </span>
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#d9f99d]">⚡ Express Basket • 14m</p>
+          <p id="mobile-bar-subtotal" class="text-sm font-extrabold text-white leading-tight">₹0 Subtotal</p>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 bg-white text-[#5c068c] font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shrink-0">
+        <span>View Cart</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-[#120b29] text-purple-100 border-t border-purple-900/70 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Brand Column -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#7e22ce] flex items-center justify-center text-[#a3e635] font-extrabold">
+              VM
+            </div>
+            <span class="text-lg font-extrabold text-white tracking-tight">Veggies Mart</span>
+          </div>
+          <p class="text-xs sm:text-sm text-purple-200 leading-relaxed">
+            Your quick-commerce fresh sabzi &amp; daily essentials store bringing farm-fresh morning produce to your doorstep in minutes at honest INR prices.
+          </p>
+        </div>
+
+        <!-- Delivery Info Column -->
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#a3e635]">Express Delivery &amp; Hours</h3>
+          <ul class="text-xs sm:text-sm space-y-2 text-purple-200">
+            <li>⚡ <strong class="text-white">Express Dispatch:</strong> ~14–20 mins in local zone</li>
+            <li>🌅 <strong class="text-white">Morning &amp; Evening:</strong> 6:30 AM – 10:00 PM Daily</li>
+            <li>🚚 <strong class="text-white">Delivery Fee:</strong> Free on orders ₹299+ (₹25 below ₹299)</li>
+            <li>💳 <strong class="text-white">Payment:</strong> UPI, GPay, PhonePe &amp; Cash on Delivery</li>
+          </ul>
+        </div>
+
+        <!-- Connect & Instagram Column -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#a3e635]">Connect With Us</h3>
+          <p class="text-xs sm:text-sm text-purple-200">
+            Follow daily mandi updates, fresh stock reels, and combo offers on Instagram:
+          </p>
+          <a
+            href="https://www.instagram.com/durva_0001/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2.5 bg-purple-900/80 hover:bg-purple-800 border border-purple-500/40 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition"
+          >
+            <!-- Instagram SVG Icon -->
+            <svg class="w-5 h-5 text-[#a3e635]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+            </svg>
+            <span>@durva_0001</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-purple-900/70 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-purple-300">
+        <p>© <span id="current-year">2026</span> Veggies Mart. All rights reserved.</p>
+        <p>⚡ Quick Sabzi • Honest INR Pricing • WhatsApp Express Ordering</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Cart Drawer Backdrop -->
+  <div
+    id="cart-backdrop"
+    class="fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-[2px] hidden opacity-0 drawer-transition"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Slide-over Cart Drawer Panel -->
+  <aside
+    id="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl flex flex-col translate-x-full drawer-transition"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-purple-100 bg-purple-50/70">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-[#5c068c] text-[#a3e635] flex items-center justify-center font-extrabold">
+          ⚡
+        </span>
+        <div>
+          <h2 id="cart-drawer-title" class="text-base sm:text-lg font-extrabold text-[#120b29]">Your Express Basket</h2>
+          <p id="cart-items-summary" class="text-xs font-medium text-purple-900/70">0 items selected</p>
+        </div>
+      </div>
+
+      <button
+        id="close-cart-btn"
+        type="button"
+        aria-label="Close shopping cart"
+        class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-purple-100/70 transition cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="cart-body" class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-4">
+      <!-- Empty Cart View -->
+      <div id="cart-empty-view" class="h-full flex flex-col items-center justify-center text-center py-12">
+        <div class="w-16 h-16 rounded-2xl bg-purple-50 text-[#5c068c] flex items-center justify-center mb-3 text-3xl">
+          🥦
+        </div>
+        <h3 class="text-base font-extrabold text-[#120b29]">Your express basket is empty</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-xs">
+          Tap <strong>+ ADD</strong> on Tamatar, Pyaz, Palak, or our Weekly Sabzi Combo to order in minutes.
+        </p>
+        <button
+          id="browse-from-cart-btn"
+          type="button"
+          class="mt-4 bg-[#5c068c] hover:bg-[#4a0470] text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer"
+        >
+          Browse Vegetables
+        </button>
+      </div>
+
+      <!-- Populated Cart Items List -->
+      <div id="cart-items-list" class="space-y-3 hidden"></div>
+
+      <!-- Delivery Note & Customer Name Optional Input -->
+      <div id="cart-options-box" class="hidden space-y-3 pt-2 border-t border-slate-100">
+        <div>
+          <label for="customer-name-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Your Name (Optional)
+          </label>
+          <input
+            id="customer-name-input"
+            type="text"
+            placeholder="e.g., Aarav Sharma"
+            class="w-full px-3 py-2 text-sm bg-[#f6f4fa] border border-purple-200/70 rounded-xl focus:bg-white focus:border-[#7e22ce] focus:ring-2 focus:ring-purple-600/20 outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label for="delivery-note-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Delivery Note / Address Landmark
+          </label>
+          <textarea
+            id="delivery-note-input"
+            rows="2"
+            placeholder="e.g., Flat 302, Sunrise Apartments, deliver before 8:30 AM, ring bell"
+            class="w-full px-3 py-2 text-sm bg-[#f6f4fa] border border-purple-200/70 rounded-xl focus:bg-white focus:border-[#7e22ce] focus:ring-2 focus:ring-purple-600/20 outline-none transition resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Live Order Summary Preview -->
+        <div class="bg-purple-50/80 border border-purple-200/80 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#5c068c]">Order Summary Preview</span>
+            <button
+              id="copy-summary-btn"
+              type="button"
+              class="text-xs font-bold text-[#5c068c] hover:text-[#3b0764] underline cursor-pointer"
+            >
+              Copy Text
+            </button>
+          </div>
+          <pre
+            id="order-summary-preview"
+            class="text-[11px] leading-relaxed text-slate-700 whitespace-pre-wrap font-mono bg-white p-2.5 rounded-lg border border-purple-100 max-h-40 overflow-y-auto"
+          ></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer: Subtotal & WhatsApp Checkout -->
+    <div id="cart-footer" class="hidden border-t border-purple-100 bg-white px-4 sm:px-5 py-4 space-y-3">
+      <!-- Free Delivery Progress Bar -->
+      <div class="bg-[#f6f4fa] rounded-xl p-2.5 border border-purple-200/70">
+        <p id="free-delivery-msg" class="text-xs font-bold text-[#3b0764] mb-1.5"></p>
+        <div class="w-full h-2 bg-purple-200/70 rounded-full overflow-hidden">
+          <div id="free-delivery-bar" class="h-full bg-[#65a30d] rounded-full transition-all duration-300 w-0"></div>
+        </div>
+      </div>
+
+      <!-- Price Breakdown -->
+      <div class="space-y-1 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>Items Subtotal</span>
+          <span id="cart-subtotal" class="font-bold text-[#120b29]">₹0</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Express Delivery</span>
+          <span id="cart-delivery-fee" class="font-bold text-[#5c068c]">₹25</span>
+        </div>
+        <div class="flex justify-between text-base font-extrabold text-[#120b29] pt-1.5 border-t border-slate-100">
+          <span>Total Payable</span>
+          <span id="cart-total">₹0</span>
+        </div>
+      </div>
+
+      <!-- Razorpay Configuration Notice for Shop Owner -->
+      <div id="razorpay-setup-note" class="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl px-3 py-2 text-[11px] leading-snug">
+        <span class="font-extrabold text-blue-800">Razorpay Setup:</span>
+        Replace <code class="bg-blue-100 px-1 py-0.5 rounded font-mono text-[10px]">rzp_test_xxxxxxxxxxxxxx</code> in <code class="font-mono text-[10px]">RAZORPAY_CONFIG.keyId</code> (or set a <code class="font-mono text-[10px]">paymentLinkUrl</code>) from your Razorpay Dashboard to accept live/test card &amp; UPI payments.
+      </div>
+
+      <!-- Dual Checkout Actions: Pay with Razorpay + Order on WhatsApp -->
+      <div class="grid grid-cols-1 gap-2">
+        <button
+          id="razorpay-pay-btn"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-700 via-blue-600 to-[#5c068c] hover:from-blue-800 hover:to-[#4a0470] active:scale-[0.99] text-white font-extrabold text-sm sm:text-base py-3.5 px-4 rounded-xl shadow-lg shadow-blue-950/20 border border-white/20 transition cursor-pointer"
+        >
+          <!-- Card / Payment Shield Icon -->
+          <svg class="w-5 h-5 text-[#a3e635] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <span id="razorpay-btn-label">Pay with Razorpay</span>
+        </button>
+
+        <a
+          id="whatsapp-checkout-btn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center gap-2 bg-[#5c068c] hover:bg-[#4a0470] active:scale-[0.99] text-white font-extrabold text-sm py-3 px-4 rounded-xl shadow-md shadow-purple-900/20 transition"
+        >
+          <!-- WhatsApp Icon -->
+          <svg class="w-5 h-5 fill-current text-[#a3e635] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.763.461 3.484 1.336 5.008l-1.398 5.023 5.141-1.348c1.477.805 3.14 1.227 4.89 1.227 5.516 0 9.969-4.453 9.969-9.969s-4.453-9.941-9.969-9.941zm5.82 14.184c-.242.68-1.402 1.297-1.93 1.379-.492.074-1.129.105-1.82-.113-.422-.133-.961-.312-1.656-.609-2.918-1.258-4.824-4.203-4.969-4.398-.148-.195-1.188-1.578-1.188-3.012 0-1.434.75-2.141 1.016-2.434.266-.293.578-.367.77-.367.195 0 .387.004.555.012.18.008.418-.066.656.5.242.578.828 2.02.902 2.168.074.148.125.32.027.516-.098.195-.148.32-.293.492-.148.172-.309.387-.441.52-.148.148-.301.309-.129.605.172.297.766 1.262 1.645 2.043 1.129 1.008 2.082 1.32 2.379 1.469.297.148.469.125.641-.074.172-.195.738-.859.934-1.156.195-.297.391-.246.656-.148.266.098 1.688.797 1.977.945.289.148.48.219.555.344.074.125.074.719-.168 1.398z" />
+          </svg>
+          <span>Order on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Payment Confirmation / Receipt Modal (Shown on Razorpay Payment Success) -->
+  <div
+    id="payment-receipt-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="receipt-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs"
+  >
+    <div class="bg-white w-full max-w-md rounded-2xl border border-purple-100 shadow-2xl overflow-hidden text-[#120b29]">
+      <div class="bg-gradient-to-r from-blue-700 via-[#5c068c] to-[#7e22ce] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-[#a3e635] text-[#120b29] font-extrabold flex items-center justify-center text-lg">
+            ✓
+          </span>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#d9f99d]">Payment Confirmed</p>
+            <h3 id="receipt-modal-title" class="text-base sm:text-lg font-extrabold">Razorpay Receipt</h3>
+          </div>
+        </div>
+        <button
+          id="close-receipt-modal-btn"
+          type="button"
+          aria-label="Close payment receipt"
+          class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-[#f6f4fa] border border-purple-100 rounded-xl p-3.5 space-y-1.5 text-xs sm:text-sm">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-600 font-medium">Payment ID:</span>
+            <span id="receipt-payment-id" class="font-mono font-extrabold text-[#5c068c] break-all">—</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-600 font-medium">Amount Paid:</span>
+            <span id="receipt-amount-paid" class="font-extrabold text-[#120b29]">₹0</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-600 font-medium">Express Slot:</span>
+            <span class="font-bold text-blue-700">⚡ 14 mins Dispatch</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Paid Items Summary</p>
+          <pre
+            id="receipt-items-summary"
+            class="text-[11px] leading-relaxed text-slate-700 whitespace-pre-wrap font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 max-h-40 overflow-y-auto"
+          ></pre>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <a
+            id="receipt-whatsapp-share-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 bg-[#5c068c] hover:bg-[#4a0470] text-white font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl transition text-center"
+          >
+            <span>Send Receipt on WhatsApp</span>
+          </a>
+          <button
+            id="receipt-done-btn"
+            type="button"
+            class="inline-flex items-center justify-center bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl transition cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div
+    id="toast-notification"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#120b29] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-purple-500/50 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-200 translate-y-2 max-w-[92vw]"
+  >
+    <span class="w-2 h-2 rounded-full bg-[#a3e635] shrink-0"></span>
+    <span id="toast-message">Added to basket</span>
+  </div>
+
+  <script>
+    /**
+     * Veggies Mart Storefront Application State & Logic
+     * Zepto-inspired quick-commerce styling with INR (₹) pricing,
+     * weight pack selectors, + ADD / stepper controls, mobile sticky cart bar,
+     * category & search filtering, slide-over cart drawer, and WhatsApp checkout.
+     */
+    (function () {
+      // Store configuration (easily editable)
+      const STORE_CONFIG = {
+        name: 'Veggies Mart',
+        etaText: '14 mins',
+        whatsappNumber: '919876543210', // Replace with shop owner's 10-digit Indian number prefixed with 91
+        freeDeliveryThreshold: 299,
+        deliveryFeeBelowThreshold: 25,
+      };
+
+      // Razorpay payment configuration (replace placeholder keyId with your live/test Key ID from Razorpay Dashboard)
+      const RAZORPAY_CONFIG = {
+        keyId: 'rzp_test_UBYTSq1CyjSuFR',
+        currency: 'INR',
+        name: 'Veggies Mart',
+        description: 'Fresh Vegetables Order',
+        themeColor: '#5B1EE6',
+      };
+
+      // Product catalog with 3-line Marathi, Hindi & English names and INR prices per weight option
+      const PRODUCTS = [
+        {
+          id: 'tamatar-tomato',
+          marathiName: 'टोमॅटो',
+          hindiName: 'Tamatar',
+          englishName: 'Desi Tomato',
+          category: 'Daily Essentials',
+          emoji: '🍅',
+          badge: 'Morning Pick',
+          description: 'Juicy, bright red farm tomatoes ideal for daily tadka, curries, and salads.',
+          options: [
+            { label: '500g', price: 22 },
+            { label: '1kg', price: 40 },
+          ],
+        },
+        {
+          id: 'pyaz-onion',
+          marathiName: 'कांदा',
+          hindiName: 'Pyaz',
+          englishName: 'Nashik Red Onion',
+          category: 'Daily Essentials',
+          emoji: '🧅',
+          badge: 'Best Seller',
+          description: 'Crisp, layered red onions with rich aroma for gravies, biryanis, and stir-fries.',
+          options: [
+            { label: '1kg', price: 38 },
+            { label: '2kg', price: 72 },
+          ],
+        },
+        {
+          id: 'aloo-potato',
+          marathiName: 'बटाटा',
+          hindiName: 'Aloo',
+          englishName: 'Pahadi / Fresh Potato',
+          category: 'Roots & Gourds',
+          emoji: '🥔',
+          badge: 'Staple',
+          description: 'Clean, firm potatoes suited for jeera aloo, parathas, snacks, and curries.',
+          options: [
+            { label: '1kg', price: 32 },
+            { label: '2kg', price: 60 },
+          ],
+        },
+        {
+          id: 'bhindi-okra',
+          marathiName: 'भेंडी',
+          hindiName: 'Bhindi',
+          englishName: 'Tender Ladyfinger',
+          category: 'Daily Essentials',
+          emoji: '🌿',
+          badge: 'Tender',
+          description: 'Snappy, tender green bhindi picked early for crisp masala or kurkuri bhindi.',
+          options: [
+            { label: '250g', price: 18 },
+            { label: '500g', price: 34 },
+          ],
+        },
+        {
+          id: 'palak-spinach',
+          marathiName: 'पालक',
+          hindiName: 'Palak',
+          englishName: 'Farm Spinach',
+          category: 'Leafy & Herbs',
+          emoji: '🥬',
+          badge: 'Leafy Fresh',
+          description: 'Washed, vibrant green spinach leaves rich in iron for palak paneer and dal palak.',
+          options: [
+            { label: '250g', price: 15 },
+            { label: '500g', price: 28 },
+          ],
+        },
+        {
+          id: 'dhaniya-coriander',
+          marathiName: 'कोथिंबीर',
+          hindiName: 'Dhaniya',
+          englishName: 'Fresh Coriander',
+          category: 'Leafy & Herbs',
+          emoji: '🌱',
+          badge: 'Aromatic',
+          description: 'Fragrant green coriander bunch for garnishing sabzis, chutneys, and chaats.',
+          options: [
+            { label: '250g', price: 14 },
+            { label: '500g', price: 25 },
+          ],
+        },
+        {
+          id: 'shimla-mirch',
+          marathiName: 'ढोबळी मिरची',
+          hindiName: 'Shimla Mirch',
+          englishName: 'Green Bell Pepper',
+          category: 'Daily Essentials',
+          emoji: '🫑',
+          badge: 'Crunchy',
+          description: 'Glossy, crunchy green capsicum great for stuffed peppers, noodles, and paneer tikka.',
+          options: [
+            { label: '250g', price: 24 },
+            { label: '500g', price: 45 },
+          ],
+        },
+        {
+          id: 'lauki-bottle-gourd',
+          marathiName: 'दुधी भोपळा',
+          hindiName: 'Lauki',
+          englishName: 'Tender Bottle Gourd',
+          category: 'Roots & Gourds',
+          emoji: '🥒',
+          badge: 'Light & Healthy',
+          description: 'Soft, fresh bottle gourd ideal for light ghar ka khana, lauki chana, or juice.',
+          options: [
+            { label: '500g', price: 20 },
+            { label: '1kg', price: 36 },
+          ],
+        },
+        {
+          id: 'hari-mirch',
+          marathiName: 'हिरवी मिरची',
+          hindiName: 'Hari Mirch',
+          englishName: 'Spicy Green Chilli',
+          category: 'Leafy & Herbs',
+          emoji: '🌶️',
+          badge: 'Spicy',
+          description: 'Freshly plucked green chillies for the right heat in Indian cooking.',
+          options: [
+            { label: '250g', price: 16 },
+            { label: '500g', price: 30 },
+          ],
+        },
+        {
+          id: 'cauliflower-gobi',
+          marathiName: 'फ्लॉवर',
+          hindiName: 'Phool Gobi',
+          englishName: 'Cauliflower',
+          category: 'Daily Essentials',
+          emoji: '🥦',
+          badge: 'Crisp Florets',
+          description: 'Tight, snowy-white cauliflower florets great for gobi masala, paratha, and stir-fry.',
+          options: [
+            { label: '500g', price: 28 },
+            { label: '1kg', price: 52 },
+          ],
+        },
+        {
+          id: 'cucumber-kakdi',
+          marathiName: 'काकडी',
+          hindiName: 'Kheera / Kakdi',
+          englishName: 'Cucumber',
+          category: 'Roots & Gourds',
+          emoji: '🥒',
+          badge: 'Cooling',
+          description: 'Hydrating, crisp green cucumbers ideal for fresh salads, raita, and sandwiches.',
+          options: [
+            { label: '500g', price: 20 },
+            { label: '1kg', price: 38 },
+          ],
+        },
+        {
+          id: 'methi-fenugreek',
+          marathiName: 'मेथी',
+          hindiName: 'Methi',
+          englishName: 'Fresh Fenugreek Leaves',
+          category: 'Leafy & Herbs',
+          emoji: '🌿',
+          badge: 'Winter Favorite',
+          description: 'Earthy, tender fenugreek leaves for aloo methi, methi thepla, and dal.',
+          options: [
+            { label: '250g', price: 18 },
+            { label: '500g', price: 32 },
+          ],
+        },
+        {
+          id: 'weekly-sabzi-combo',
+          marathiName: 'साप्ताहिक भाजी कॉम्बो',
+          hindiName: 'Weekly Sabzi Combo',
+          englishName: 'Family Value Basket',
+          category: 'Combos',
+          emoji: '🧺',
+          badge: 'Save ₹45',
+          description: 'Includes 1kg Aloo, 1kg Pyaz, 500g Tamatar, 500g Bhindi, 250g Palak & 250g Dhaniya.',
+          options: [
+            { label: 'Family Pack', price: 199 },
+            { label: 'Double Pack', price: 379 },
+          ],
+        },
+      ];
+
+      // Application state
+      const state = {
+        selectedCategory: 'All',
+        searchQuery: '',
+        selectedOptions: {}, // { [productId]: optionIndex }
+        cart: [], // [{ key, productId, marathiName, hindiName, englishName, unitLabel, unitPrice, quantity, emoji }]
+        customerName: '',
+        deliveryNote: '',
+        lastReceipt: null,
+      };
+
+      // Initialize default weight option index (0) for each product
+      PRODUCTS.forEach((p) => {
+        state.selectedOptions[p.id] = 0;
+      });
+
+      // Cache DOM elements safely
+      const dom = {
+        productGrid: document.getElementById('product-grid'),
+        emptyState: document.getElementById('empty-state'),
+        resultsCount: document.getElementById('results-count'),
+        catalogHeading: document.getElementById('catalog-heading'),
+        categoryTabs: document.querySelectorAll('.category-tab'),
+        searchDesktop: document.getElementById('search-input-desktop'),
+        searchMobile: document.getElementById('search-input-mobile'),
+        clearSearchDesktop: document.getElementById('clear-search-desktop'),
+        clearSearchMobile: document.getElementById('clear-search-mobile'),
+        resetFiltersBtn: document.getElementById('reset-filters-btn'),
+        quickComboBtn: document.getElementById('quick-combo-btn'),
+        cartCountBadge: document.getElementById('cart-count-badge'),
+        cartSubtotalBadge: document.getElementById('cart-subtotal-badge'),
+        openCartBtn: document.getElementById('open-cart-btn'),
+        closeCartBtn: document.getElementById('close-cart-btn'),
+        browseFromCartBtn: document.getElementById('browse-from-cart-btn'),
+        cartBackdrop: document.getElementById('cart-backdrop'),
+        cartDrawer: document.getElementById('cart-drawer'),
+        cartItemsSummary: document.getElementById('cart-items-summary'),
+        cartEmptyView: document.getElementById('cart-empty-view'),
+        cartItemsList: document.getElementById('cart-items-list'),
+        cartOptionsBox: document.getElementById('cart-options-box'),
+        cartFooter: document.getElementById('cart-footer'),
+        customerNameInput: document.getElementById('customer-name-input'),
+        deliveryNoteInput: document.getElementById('delivery-note-input'),
+        orderSummaryPreview: document.getElementById('order-summary-preview'),
+        copySummaryBtn: document.getElementById('copy-summary-btn'),
+        freeDeliveryMsg: document.getElementById('free-delivery-msg'),
+        freeDeliveryBar: document.getElementById('free-delivery-bar'),
+        cartSubtotal: document.getElementById('cart-subtotal'),
+        cartDeliveryFee: document.getElementById('cart-delivery-fee'),
+        cartTotal: document.getElementById('cart-total'),
+        razorpayPayBtn: document.getElementById('razorpay-pay-btn'),
+        razorpayBtnLabel: document.getElementById('razorpay-btn-label'),
+        whatsappCheckoutBtn: document.getElementById('whatsapp-checkout-btn'),
+        paymentReceiptModal: document.getElementById('payment-receipt-modal'),
+        closeReceiptModalBtn: document.getElementById('close-receipt-modal-btn'),
+        receiptPaymentId: document.getElementById('receipt-payment-id'),
+        receiptAmountPaid: document.getElementById('receipt-amount-paid'),
+        receiptItemsSummary: document.getElementById('receipt-items-summary'),
+        receiptWhatsappShareBtn: document.getElementById('receipt-whatsapp-share-btn'),
+        receiptDoneBtn: document.getElementById('receipt-done-btn'),
+        mobileStickyCartBar: document.getElementById('mobile-sticky-cart-bar'),
+        mobileStickyCartBtn: document.getElementById('mobile-sticky-cart-btn'),
+        mobileBarCount: document.getElementById('mobile-bar-count'),
+        mobileBarSubtotal: document.getElementById('mobile-bar-subtotal'),
+        toast: document.getElementById('toast-notification'),
+        toastMessage: document.getElementById('toast-message'),
+        currentYear: document.getElementById('current-year'),
+      };
+
+      let toastTimeout = null;
+
+      /**
+       * Display a non-blocking toast notification at bottom of screen
+       */
+      function showToast(msg) {
+        try {
+          if (!dom.toast || !dom.toastMessage) return;
+          dom.toastMessage.textContent = msg;
+          dom.toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+          dom.toast.classList.add('opacity-100', 'translate-y-0');
+
+          clearTimeout(toastTimeout);
+          toastTimeout = setTimeout(() => {
+            dom.toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            dom.toast.classList.remove('opacity-100', 'translate-y-0');
+          }, 2400);
+        } catch (err) {
+          console.error('Toast notification error:', err);
+        }
+      }
+
+      /**
+       * Format integer amount in Indian Rupees (₹)
+       */
+      function formatINR(amount) {
+        return '₹' + Number(amount || 0).toLocaleString('en-IN');
+      }
+
+      /**
+       * Helper to format 3-line name for plain-text order summaries
+       */
+      function formatTrilingualInline(item) {
+        return `${item.marathiName} | ${item.hindiName} | ${item.englishName}`;
+      }
+
+      /**
+       * Filter products by category and search text across Marathi, Hindi, and English
+       */
+      function getFilteredProducts() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return PRODUCTS.filter((product) => {
+          const matchesCategory =
+            state.selectedCategory === 'All' || product.category === state.selectedCategory;
+          const matchesSearch =
+            !q ||
+            product.marathiName.toLowerCase().includes(q) ||
+            product.hindiName.toLowerCase().includes(q) ||
+            product.englishName.toLowerCase().includes(q) ||
+            product.category.toLowerCase().includes(q) ||
+            product.description.toLowerCase().includes(q);
+          return matchesCategory && matchesSearch;
+        });
+      }
+
+      /**
+       * Render the vegetable & combo cards grid with 3-line Marathi / Hindi / English names
+       */
+      function renderProducts() {
+        try {
+          const filtered = getFilteredProducts();
+          if (dom.resultsCount) {
+            dom.resultsCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+          }
+          if (dom.catalogHeading) {
+            dom.catalogHeading.textContent =
+              state.selectedCategory === 'All'
+                ? 'Fresh Vegetables & Essentials'
+                : state.selectedCategory;
+          }
+
+          if (!dom.productGrid || !dom.emptyState) return;
+
+          if (filtered.length === 0) {
+            dom.productGrid.innerHTML = '';
+            dom.emptyState.classList.remove('hidden');
+            return;
+          }
+
+          dom.emptyState.classList.add('hidden');
+
+          dom.productGrid.innerHTML = filtered
+            .map((product) => {
+              const optIdx = state.selectedOptions[product.id] ?? 0;
+              const currentOpt = product.options[optIdx] || product.options[0];
+              const cartKey = `${product.id}__${currentOpt.label}`;
+              const existingItem = state.cart.find((item) => item.key === cartKey);
+
+              const optionButtonsHtml = product.options
+                .map((opt, idx) => {
+                  const isSelected = idx === optIdx;
+                  return `
+                    <button
+                      type="button"
+                      data-action="select-option"
+                      data-product-id="${product.id}"
+                      data-option-index="${idx}"
+                      class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-purple-50 border-[#5c068c] text-[#5c068c] ring-1 ring-[#5c068c]'
+                          : 'bg-white border-slate-200 text-slate-600 hover:border-purple-300'
+                      }"
+                    >
+                      ${opt.label} • ${formatINR(opt.price)}
+                    </button>
+                  `;
+                })
+                .join('');
+
+              const actionAreaHtml = existingItem
+                ? `
+                  <div class="flex items-center justify-between bg-[#5c068c] text-white rounded-xl p-1 shadow-xs">
+                    <button
+                      type="button"
+                      data-action="dec-key"
+                      data-cart-key="${cartKey}"
+                      aria-label="Decrease quantity of ${product.englishName}"
+                      class="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center transition cursor-pointer"
+                    >−</button>
+                    <div class="text-center px-2">
+                      <span class="text-sm font-extrabold text-[#a3e635]">${existingItem.quantity}</span>
+                      <span class="block text-[10px] font-semibold text-purple-100 leading-none">ADDED</span>
+                    </div>
+                    <button
+                      type="button"
+                      data-action="inc-key"
+                      data-cart-key="${cartKey}"
+                      aria-label="Increase quantity of ${product.englishName}"
+                      class="w-9 h-9 rounded-lg bg-[#a3e635] hover:bg-[#bef264] text-[#120b29] font-extrabold text-base flex items-center justify-center transition cursor-pointer"
+                    >+</button>
+                  </div>
+                `
+                : `
+                  <button
+                    type="button"
+                    data-action="add-to-cart"
+                    data-product-id="${product.id}"
+                    class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#a3e635] text-[#5c068c] hover:text-[#120b29] border-2 border-[#5c068c] hover:border-[#65a30d] font-extrabold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>+ ADD • ${formatINR(currentOpt.price)}</span>
+                  </button>
+                `;
+
+              return `
+                <article class="bg-white rounded-2xl border border-purple-100 shadow-xs hover:shadow-md hover:border-purple-300 transition flex flex-col justify-between overflow-hidden">
+                  <div>
+                    <!-- Card Top Visual Banner -->
+                    <div class="bg-gradient-to-br from-purple-50 via-blue-50/40 to-white px-4 pt-4 pb-3 flex items-start justify-between border-b border-purple-50">
+                      <div class="w-14 h-14 rounded-2xl bg-white border border-purple-100 shadow-xs flex items-center justify-center text-3xl select-none" aria-hidden="true">
+                        ${product.emoji}
+                      </div>
+                      <span class="text-[11px] font-extrabold bg-[#5c068c] text-white px-2.5 py-1 rounded-full">
+                        ${product.badge}
+                      </span>
+                    </div>
+
+                    <!-- Card Details: 3-Line Marathi / Hindi / English Hierarchy -->
+                    <div class="p-4 pb-3">
+                      <div class="space-y-0.5">
+                        <p class="text-sm font-extrabold text-[#5c068c] leading-snug">${product.marathiName}</p>
+                        <p class="text-sm font-bold text-blue-900 leading-snug">${product.hindiName}</p>
+                        <h3 class="text-base font-extrabold text-[#120b29] leading-snug">${product.englishName}</h3>
+                      </div>
+
+                      <p class="text-[11px] font-semibold text-purple-800/65 mt-1">${product.category} • ⚡ ${STORE_CONFIG.etaText}</p>
+                      <p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-2">${product.description}</p>
+
+                      <!-- Weight / Pack Selector -->
+                      <div class="mt-3.5">
+                        <span class="block text-[11px] font-bold text-slate-500 mb-1.5">Select Pack Size:</span>
+                        <div class="flex items-center gap-2">
+                          ${optionButtonsHtml}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card Footer: Price & + ADD / Stepper Button -->
+                  <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-slate-500">Pack Price (${currentOpt.label})</span>
+                      <span class="text-lg font-extrabold text-[#120b29]">${formatINR(currentOpt.price)}</span>
+                    </div>
+                    ${actionAreaHtml}
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+        } catch (err) {
+          console.error('Error rendering products:', err);
+          if (dom.productGrid) {
+            dom.productGrid.innerHTML =
+              '<div class="col-span-full bg-white p-6 rounded-2xl border border-red-200 text-red-700 text-sm">Unable to load products right now. Please refresh the page.</div>';
+          }
+        }
+      }
+
+      /**
+       * Add product option to cart or increment if already present
+       */
+      function addProductToCart(productId, optionIndex = 0, showNotification = true) {
+        try {
+          const product = PRODUCTS.find((p) => p.id === productId);
+          if (!product) return;
+
+          const opt = product.options[optionIndex] || product.options[0];
+          const key = `${product.id}__${opt.label}`;
+          const existing = state.cart.find((item) => item.key === key);
+
+          if (existing) {
+            existing.quantity += 1;
+          } else {
+            state.cart.push({
+              key,
+              productId: product.id,
+              marathiName: product.marathiName,
+              hindiName: product.hindiName,
+              englishName: product.englishName,
+              unitLabel: opt.label,
+              unitPrice: opt.price,
+              quantity: 1,
+              emoji: product.emoji,
+            });
+          }
+
+          renderProducts();
+          renderCart();
+          if (showNotification) {
+            showToast(`Added ${product.englishName} (${opt.label}) to cart`);
+          }
+        } catch (err) {
+          console.error('Error adding product to cart:', err);
+        }
+      }
+
+      /**
+       * Update item quantity by delta (+1 or -1); remove when <= 0
+       */
+      function updateCartItemQty(cartKey, delta) {
+        try {
+          const idx = state.cart.findIndex((item) => item.key === cartKey);
+          if (idx === -1) return;
+
+          const nextQty = state.cart[idx].quantity + delta;
+          if (nextQty <= 0) {
+            const removed = state.cart[idx];
+            state.cart.splice(idx, 1);
+            showToast(`Removed ${removed.englishName}`);
+          } else {
+            state.cart[idx].quantity = nextQty;
+          }
+
+          renderProducts();
+          renderCart();
+        } catch (err) {
+          console.error('Error updating quantity:', err);
+        }
+      }
+
+      /**
+       * Compute subtotal, delivery charge, and total payable
+       */
+      function calculateTotals() {
+        const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+        const itemCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+        const deliveryFee =
+          subtotal === 0
+            ? 0
+            : subtotal >= STORE_CONFIG.freeDeliveryThreshold
+            ? 0
+            : STORE_CONFIG.deliveryFeeBelowThreshold;
+        const total = subtotal + deliveryFee;
+
+        return { subtotal, itemCount, deliveryFee, total };
+      }
+
+      /**
+       * Build formatted WhatsApp / summary text for current cart or paid receipt
+       */
+      function buildOrderText(customItems = null, customTotals = null, paymentId = null) {
+        const items = customItems || state.cart;
+        const { subtotal, deliveryFee, total } = customTotals || calculateTotals();
+        const lines = [];
+
+        lines.push(`Hello *${STORE_CONFIG.name}* (${STORE_CONFIG.etaText} Express)!`);
+        lines.push(paymentId ? 'Online Razorpay Payment Completed:' : 'I would like to place an order:');
+
+        if (paymentId) {
+          lines.push(`Payment ID: *${paymentId}*`);
+        }
+        if (state.customerName.trim()) {
+          lines.push(`Name: ${state.customerName.trim()}`);
+        }
+        lines.push('');
+        lines.push('*Order Items (Marathi | Hindi | English):*');
+
+        items.forEach((item, index) => {
+          const lineTotal = item.unitPrice * item.quantity;
+          lines.push(
+            `${index + 1}. ${formatTrilingualInline(item)} [${item.unitLabel}] x ${item.quantity} = ₹${lineTotal}`
+          );
+        });
+
+        lines.push('');
+        lines.push(`Items Subtotal: ₹${subtotal}`);
+        lines.push(`Delivery: ${deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee}`);
+        lines.push(`*Total ${paymentId ? 'Paid' : 'Payable'}: ₹${total}*`);
+
+        if (state.deliveryNote.trim()) {
+          lines.push('');
+          lines.push(`Delivery Note: ${state.deliveryNote.trim()}`);
+        }
+
+        return lines.join('\n');
+      }
+
+      /**
+       * Render cart drawer contents, 3-line item names, summary preview, totals, and checkout actions
+       */
+      function renderCart() {
+        try {
+          const { subtotal, itemCount, deliveryFee, total } = calculateTotals();
+
+          if (dom.cartCountBadge) dom.cartCountBadge.textContent = String(itemCount);
+          if (dom.cartSubtotalBadge) dom.cartSubtotalBadge.textContent = formatINR(subtotal);
+          if (dom.cartItemsSummary) {
+            dom.cartItemsSummary.textContent =
+              itemCount === 0
+                ? '0 items selected'
+                : `${itemCount} ${itemCount === 1 ? 'item' : 'items'} • ${formatINR(subtotal)}`;
+          }
+
+          if (dom.mobileStickyCartBar) {
+            dom.mobileStickyCartBar.classList.toggle('hidden', itemCount === 0);
+            if (dom.mobileBarCount) dom.mobileBarCount.textContent = String(itemCount);
+            if (dom.mobileBarSubtotal) dom.mobileBarSubtotal.textContent = `${formatINR(subtotal)} Subtotal`;
+          }
+
+          if (dom.razorpayBtnLabel) {
+            dom.razorpayBtnLabel.textContent =
+              total > 0 ? `Pay ${formatINR(total)} with Razorpay` : 'Pay with Razorpay';
+          }
+
+          const isEmpty = state.cart.length === 0;
+          dom.cartEmptyView?.classList.toggle('hidden', !isEmpty);
+          dom.cartItemsList?.classList.toggle('hidden', isEmpty);
+          dom.cartOptionsBox?.classList.toggle('hidden', isEmpty);
+          dom.cartFooter?.classList.toggle('hidden', isEmpty);
+
+          if (isEmpty) return;
+
+          if (dom.cartItemsList) {
+            dom.cartItemsList.innerHTML = state.cart
+              .map((item) => {
+                const lineTotal = item.unitPrice * item.quantity;
+                return `
+                  <div class="flex items-center justify-between gap-3 bg-slate-50 border border-purple-100 rounded-xl p-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-xl bg-white border border-purple-100 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+                        ${item.emoji}
+                      </div>
+                      <div class="min-w-0 space-y-0.5">
+                        <p class="text-xs font-extrabold text-[#5c068c] truncate">${item.marathiName}</p>
+                        <p class="text-xs font-bold text-blue-900 truncate">${item.hindiName}</p>
+                        <h4 class="text-sm font-extrabold text-[#120b29] truncate">${item.englishName}</h4>
+                        <p class="text-xs text-slate-500">
+                          ${item.unitLabel} • ${formatINR(item.unitPrice)} each
+                        </p>
+                        <p class="text-xs font-extrabold text-[#5c068c]">${formatINR(lineTotal)}</p>
+                      </div>
+                    </div>
+
+                    <!-- Quantity +/- Controls -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        data-action="dec-key"
+                        data-cart-key="${item.key}"
+                        aria-label="Decrease quantity"
+                        class="w-8 h-8 rounded-lg bg-white hover:bg-purple-50 border border-slate-200 text-slate-800 font-bold flex items-center justify-center transition cursor-pointer"
+                      >−</button>
+                      <span class="w-6 text-center text-sm font-bold text-[#120b29]">${item.quantity}</span>
+                      <button
+                        type="button"
+                        data-action="inc-key"
+                        data-cart-key="${item.key}"
+                        aria-label="Increase quantity"
+                        class="w-8 h-8 rounded-lg bg-[#5c068c] hover:bg-[#4a0470] text-white font-bold flex items-center justify-center transition cursor-pointer"
+                      >+</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+          }
+
+          const remainingForFree = Math.max(0, STORE_CONFIG.freeDeliveryThreshold - subtotal);
+          const progressPct = Math.min(100, Math.round((subtotal / STORE_CONFIG.freeDeliveryThreshold) * 100));
+          if (dom.freeDeliveryBar) dom.freeDeliveryBar.style.width = `${progressPct}%`;
+
+          if (dom.freeDeliveryMsg) {
+            if (remainingForFree === 0) {
+              dom.freeDeliveryMsg.textContent = '🎉 Unlocked FREE express delivery!';
+            } else {
+              dom.freeDeliveryMsg.textContent = `Add ${formatINR(remainingForFree)} more for FREE delivery (above ${formatINR(STORE_CONFIG.freeDeliveryThreshold)})`;
+            }
+          }
+
+          if (dom.cartSubtotal) dom.cartSubtotal.textContent = formatINR(subtotal);
+          if (dom.cartDeliveryFee) dom.cartDeliveryFee.textContent = deliveryFee === 0 ? 'FREE' : formatINR(deliveryFee);
+          if (dom.cartTotal) dom.cartTotal.textContent = formatINR(total);
+
+          const orderText = buildOrderText();
+          if (dom.orderSummaryPreview) dom.orderSummaryPreview.textContent = orderText;
+          if (dom.whatsappCheckoutBtn) {
+            dom.whatsappCheckoutBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(orderText)}`;
+          }
+        } catch (err) {
+          console.error('Error rendering cart:', err);
+        }
+      }
+
+      /**
+       * Open payment receipt modal after a successful Razorpay payment
+       */
+      function openPaymentReceiptModal(receiptData) {
+        try {
+          if (!dom.paymentReceiptModal) return;
+          state.lastReceipt = receiptData;
+
+          if (dom.receiptPaymentId) dom.receiptPaymentId.textContent = receiptData.paymentId;
+          if (dom.receiptAmountPaid) dom.receiptAmountPaid.textContent = formatINR(receiptData.total);
+          if (dom.receiptItemsSummary) dom.receiptItemsSummary.textContent = receiptData.summaryText;
+          if (dom.receiptWhatsappShareBtn) {
+            dom.receiptWhatsappShareBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(receiptData.summaryText)}`;
+          }
+
+          dom.paymentReceiptModal.classList.remove('hidden');
+          dom.paymentReceiptModal.classList.add('flex');
+          document.body.classList.add('overflow-hidden');
+        } catch (err) {
+          console.error('Error displaying payment receipt modal:', err);
+        }
+      }
+
+      /**
+       * Close payment receipt modal
+       */
+      function closePaymentReceiptModal() {
+        if (!dom.paymentReceiptModal) return;
+        dom.paymentReceiptModal.classList.add('hidden');
+        dom.paymentReceiptModal.classList.remove('flex');
+        if (dom.cartBackdrop?.classList.contains('hidden')) {
+          document.body.classList.remove('overflow-hidden');
+        }
+      }
+
+      /**
+       * Launch Razorpay Checkout for current cart total in INR with safe fallback handling
+       */
+      function handleRazorpayCheckout() {
+        try {
+          if (state.cart.length === 0) {
+            showToast('Your express basket is empty');
+            return;
+          }
+
+          const totalsSnapshot = calculateTotals();
+          const itemsSnapshot = state.cart.map((item) => ({ ...item }));
+          const hasValidKey =
+            typeof RAZORPAY_CONFIG.keyId === 'string' &&
+            RAZORPAY_CONFIG.keyId.trim().length > 0 &&
+            !RAZORPAY_CONFIG.keyId.includes('xxxxxxxxxxxxxx');
+
+          if (!hasValidKey) {
+            if (RAZORPAY_CONFIG.paymentLinkUrl) {
+              window.open(RAZORPAY_CONFIG.paymentLinkUrl, '_blank', 'noopener,noreferrer');
+              showToast('Opened Razorpay Payment Link in new tab');
+            } else {
+              showToast('Add your Razorpay Key ID in RAZORPAY_CONFIG.keyId to enable live checkout');
+            }
+            return;
+          }
+
+          if (typeof window.Razorpay !== 'function') {
+            if (RAZORPAY_CONFIG.paymentLinkUrl) {
+              window.open(RAZORPAY_CONFIG.paymentLinkUrl, '_blank', 'noopener,noreferrer');
+              showToast('Razorpay SDK offline — opened payment link');
+            } else {
+              showToast('Razorpay checkout unavailable offline. You can also order on WhatsApp.');
+            }
+            return;
+          }
+
+          const options = {
+            key: RAZORPAY_CONFIG.keyId,
+            amount: Math.round(totalsSnapshot.total * 100), // Convert INR to paise
+            currency: RAZORPAY_CONFIG.currency || 'INR',
+            name: RAZORPAY_CONFIG.merchantName || STORE_CONFIG.name,
+            description: `${totalsSnapshot.itemCount} items • ${STORE_CONFIG.etaText} Express`,
+            prefill: {
+              name: state.customerName.trim() || '',
+            },
+            notes: {
+              deliveryNote: state.deliveryNote.trim() || 'Standard express delivery',
+            },
+            theme: {
+              color: '#5c068c',
+            },
+            handler: function (response) {
+              const paymentId =
+                (response && response.razorpay_payment_id) ||
+                'pay_demo_' + Date.now().toString(36);
+              const summaryText = buildOrderText(itemsSnapshot, totalsSnapshot, paymentId);
+
+              // Clear cart and refresh UI after payment confirmation
+              state.cart = [];
+              renderProducts();
+              renderCart();
+              closeCartDrawer();
+
+              openPaymentReceiptModal({
+                paymentId,
+                total: totalsSnapshot.total,
+                summaryText,
+              });
+              showToast('Payment successful via Razorpay!');
+            },
+            modal: {
+              ondismiss: function () {
+                showToast('Razorpay checkout cancelled. Your items are still in the cart.');
+              },
+            },
+          };
+
+          const rzpInstance = new window.Razorpay(options);
+          if (typeof rzpInstance.on === 'function') {
+            rzpInstance.on('payment.failed', function (failureResponse) {
+              const reason =
+                failureResponse?.error?.description || 'Payment could not be completed';
+              showToast(`Razorpay payment failed: ${reason}`);
+            });
+          }
+          rzpInstance.open();
+        } catch (err) {
+          console.error('Razorpay checkout error:', err);
+          showToast('Unable to launch Razorpay right now. Try WhatsApp order instead.');
+        }
+      }
+
+      /**
+       * Open slide-over cart drawer
+       */
+      function openCartDrawer() {
+        if (!dom.cartBackdrop || !dom.cartDrawer) return;
+        dom.cartBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          dom.cartBackdrop.classList.remove('opacity-0');
+          dom.cartBackdrop.classList.add('opacity-100');
+          dom.cartDrawer.classList.remove('translate-x-full');
+        });
+        document.body.classList.add('overflow-hidden');
+      }
+
+      /**
+       * Close slide-over cart drawer
+       */
+      function closeCartDrawer() {
+        if (!dom.cartBackdrop || !dom.cartDrawer) return;
+        dom.cartBackdrop.classList.remove('opacity-100');
+        dom.cartBackdrop.classList.add('opacity-0');
+        dom.cartDrawer.classList.add('translate-x-full');
+        if (dom.paymentReceiptModal?.classList.contains('hidden')) {
+          document.body.classList.remove('overflow-hidden');
+        }
+
+        setTimeout(() => {
+          if (dom.cartDrawer.classList.contains('translate-x-full')) {
+            dom.cartBackdrop.classList.add('hidden');
+          }
+        }, 280);
+      }
+
+      /**
+       * Synchronize desktop and mobile search inputs
+       */
+      function handleSearchInput(value) {
+        state.searchQuery = value;
+        if (dom.searchDesktop && dom.searchDesktop.value !== value) dom.searchDesktop.value = value;
+        if (dom.searchMobile && dom.searchMobile.value !== value) dom.searchMobile.value = value;
+
+        const hasQuery = value.trim().length > 0;
+        dom.clearSearchDesktop?.classList.toggle('hidden', !hasQuery);
+        dom.clearSearchDesktop?.classList.toggle('flex', hasQuery);
+        dom.clearSearchMobile?.classList.toggle('hidden', !hasQuery);
+        dom.clearSearchMobile?.classList.toggle('flex', hasQuery);
+
+        renderProducts();
+      }
+
+      /**
+       * Update active category tab styling
+       */
+      function setActiveCategory(category) {
+        state.selectedCategory = category;
+        dom.categoryTabs.forEach((tab) => {
+          const isSelected = tab.getAttribute('data-category') === category;
+          tab.className = isSelected
+            ? 'category-tab active-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-[#5c068c] text-white shadow-xs'
+            : 'category-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-purple-50 text-[#3b0764] hover:bg-purple-100';
+        });
+        renderProducts();
+      }
+
+      /**
+       * Copy formatted order summary text using execCommand fallback for iFrame safety
+       */
+      function copyOrderSummary() {
+        const text = buildOrderText();
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showToast('Order summary copied to clipboard');
+        } catch (err) {
+          showToast('Could not copy automatically');
+        } finally {
+          document.body.removeChild(helper);
+        }
+      }
+
+      // Bind all event listeners safely
+      function bindEvents() {
+        try {
+          dom.categoryTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+              const cat = tab.getAttribute('data-category');
+              if (cat) setActiveCategory(cat);
+            });
+          });
+
+          dom.searchDesktop?.addEventListener('input', (e) => handleSearchInput(e.target.value));
+          dom.searchMobile?.addEventListener('input', (e) => handleSearchInput(e.target.value));
+
+          dom.clearSearchDesktop?.addEventListener('click', () => handleSearchInput(''));
+          dom.clearSearchMobile?.addEventListener('click', () => handleSearchInput(''));
+
+          dom.resetFiltersBtn?.addEventListener('click', () => {
+            handleSearchInput('');
+            setActiveCategory('All');
+          });
+
+          dom.quickComboBtn?.addEventListener('click', () => {
+            addProductToCart('weekly-sabzi-combo', 0, true);
+            openCartDrawer();
+          });
+
+          dom.productGrid?.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+
+            const action = btn.getAttribute('data-action');
+            if (action === 'select-option') {
+              const productId = btn.getAttribute('data-product-id');
+              const optionIndex = Number(btn.getAttribute('data-option-index') || 0);
+              state.selectedOptions[productId] = optionIndex;
+              renderProducts();
+            } else if (action === 'add-to-cart') {
+              const productId = btn.getAttribute('data-product-id');
+              const optIdx = state.selectedOptions[productId] ?? 0;
+              addProductToCart(productId, optIdx, true);
+            } else if (action === 'inc-key') {
+              updateCartItemQty(btn.getAttribute('data-cart-key'), 1);
+            } else if (action === 'dec-key') {
+              updateCartItemQty(btn.getAttribute('data-cart-key'), -1);
+            }
+          });
+
+          dom.cartItemsList?.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const key = btn.getAttribute('data-cart-key');
+            if (action === 'inc-key') updateCartItemQty(key, 1);
+            if (action === 'dec-key') updateCartItemQty(key, -1);
+          });
+
+          dom.openCartBtn?.addEventListener('click', openCartDrawer);
+          dom.mobileStickyCartBtn?.addEventListener('click', openCartDrawer);
+          dom.closeCartBtn?.addEventListener('click', closeCartDrawer);
+          dom.cartBackdrop?.addEventListener('click', closeCartDrawer);
+          dom.browseFromCartBtn?.addEventListener('click', () => {
+            closeCartDrawer();
+            document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
+          });
+
+          dom.razorpayPayBtn?.addEventListener('click', handleRazorpayCheckout);
+          dom.closeReceiptModalBtn?.addEventListener('click', closePaymentReceiptModal);
+          dom.receiptDoneBtn?.addEventListener('click', closePaymentReceiptModal);
+          dom.paymentReceiptModal?.addEventListener('click', (e) => {
+            if (e.target === dom.paymentReceiptModal) closePaymentReceiptModal();
+          });
+
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              if (dom.paymentReceiptModal && !dom.paymentReceiptModal.classList.contains('hidden')) {
+                closePaymentReceiptModal();
+              } else if (dom.cartBackdrop && !dom.cartBackdrop.classList.contains('hidden')) {
+                closeCartDrawer();
+              }
+            }
+          });
+
+          dom.customerNameInput?.addEventListener('input', (e) => {
+            state.customerName = e.target.value;
+            renderCart();
+          });
+
+          dom.deliveryNoteInput?.addEventListener('input', (e) => {
+            state.deliveryNote = e.target.value;
+            renderCart();
+          });
+
+          dom.copySummaryBtn?.addEventListener('click', copyOrderSummary);
+        } catch (err) {
+          console.error('Error binding events:', err);
+        }
+      }
+
+      // Initialize app safely
+      try {
+        if (dom.currentYear) {
+          dom.currentYear.textContent = String(new Date().getFullYear());
+        }
+        bindEvents();
+        renderProducts();
+        renderCart();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
