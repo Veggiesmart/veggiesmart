@@ -320,7 +320,7 @@
 
               <div class="pt-2 flex items-center justify-between text-xs text-slate-500">
                 <span>One-tap WhatsApp order ready</span>
-                <a href="#catalog-section" class="font-extrabold text-[#5c068c] hover:underline">Browse all 10 items →</a>
+                <a href="#catalog-section" class="font-extrabold text-[#5c068c] hover:underline">Browse all items →</a>
               </div>
             </div>
           </div>
@@ -353,7 +353,7 @@
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
           <span id="results-count" class="text-xs font-extrabold bg-purple-100 text-[#5c068c] border border-purple-200 px-3 py-1.5 rounded-xl">
-            Showing 10 items
+            Showing items
           </span>
         </div>
       </div>
@@ -572,7 +572,7 @@
           </div>
           <pre
             id="order-summary-preview"
-            class="text-[11px] leading-relaxed text-slate-700 whitespace-pre-wrap font-mono bg-white p-2.5 rounded-lg border border-purple-100 max-h-40 overflow-y-auto"
+            class="text-[11px] leading-relaxed text-slate-700 whitespace-pre-wrap font-mono bg-white p-2.5 rounded-lg border border-purple-100 max-h-44 overflow-y-auto"
           ></pre>
         </div>
       </div>
@@ -1031,10 +1031,6 @@
         return '₹' + Number(amount || 0).toLocaleString('en-IN');
       }
 
-      function formatTrilingualInline(item) {
-        return `${item.marathiName} | ${item.hindiName} | ${item.englishName}`;
-      }
-
       function getFilteredProducts() {
         const q = state.searchQuery.trim().toLowerCase();
         return PRODUCTS.filter((product) => {
@@ -1262,33 +1258,34 @@
         const { subtotal, deliveryFee, total } = customTotals || calculateTotals();
         const lines = [];
 
-        lines.push(`Hello *${STORE_CONFIG.name}* (${STORE_CONFIG.etaText} Express)!`);
-        lines.push(paymentId ? 'Online Razorpay Payment Completed:' : 'I would like to place an order:');
+        lines.push(`*${STORE_CONFIG.name}* (${STORE_CONFIG.etaText} Express)`);
+        lines.push(paymentId ? 'Payment Status: *PAID via Razorpay*' : 'Order Type: *WhatsApp Order*');
 
         if (paymentId) {
           lines.push(`Payment ID: *${paymentId}*`);
         }
         if (state.customerName.trim()) {
-          lines.push(`Name: ${state.customerName.trim()}`);
+          lines.push(`Customer: *${state.customerName.trim()}*`);
         }
+
         lines.push('');
-        lines.push('*Order Items (Marathi | Hindi | English):*');
+        lines.push('*--- Items ---*');
 
         items.forEach((item, index) => {
           const lineTotal = item.unitPrice * item.quantity;
-          lines.push(
-            `${index + 1}. ${formatTrilingualInline(item)} [${item.unitLabel}] x ${item.quantity} = ₹${lineTotal}`
-          );
+          lines.push(`${index + 1}. *${item.englishName}* (${item.hindiName} / ${item.marathiName})`);
+          lines.push(`   Pack: ${item.unitLabel} | Qty: ${item.quantity} | Amt: *₹${lineTotal}*`);
         });
 
         lines.push('');
-        lines.push(`Items Subtotal: ₹${subtotal}`);
-        lines.push(`Delivery: ${deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee}`);
-        lines.push(`*Total ${paymentId ? 'Paid' : 'Payable'}: ₹${total}*`);
+        lines.push('*--- Bill Summary ---*');
+        lines.push(`Subtotal : ₹${subtotal}`);
+        lines.push(`Delivery : ${deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee}`);
+        lines.push(`*Total    : ₹${total}*`);
 
         if (state.deliveryNote.trim()) {
           lines.push('');
-          lines.push(`Delivery Note: ${state.deliveryNote.trim()}`);
+          lines.push(`Address / Note: ${state.deliveryNote.trim()}`);
         }
 
         return lines.join('\n');
