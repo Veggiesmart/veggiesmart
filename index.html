@@ -1097,7 +1097,7 @@
               const currentOpt = product.options[optIdx] || product.options[0];
               const cartKey = `${product.id}__${currentOpt.label}`;
               const existingItem = state.cart.find((item) => item.key === cartKey);
-
+8
               const optionButtonsHtml = product.options
                 .map((opt, idx) => {
                   const isSelected = idx === optIdx;
@@ -1445,7 +1445,7 @@
           if (dom.receiptAmountPaid) dom.receiptAmountPaid.textContent = formatINR(receiptData.total);
           if (dom.receiptItemsSummary) dom.receiptItemsSummary.textContent = receiptData.summaryText;
           if (dom.receiptWhatsappShareBtn) {
-            dom.receiptWhatsappShareBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(receiptData.summaryText)}`;
+            dom.receiptWhatsappShareBtn.href = `https://wa.me/${STORE_CONFIG.whatsappNumber:918369693109}?text=${encodeURIComponent(receiptData.summaryText)}`;
           }
 
           dom.paymentReceiptModal.classList.remove('hidden');
